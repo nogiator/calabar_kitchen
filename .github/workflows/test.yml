@@ -1,0 +1,20 @@
+
+name: testing testing workflow
+# Events to fie the workflow
+on:
+    push:
+        branches: main
+# Jobs to be automated
+jobs:
+    # First job name
+    say-hello: 
+        # Which platform runner(job) should run
+        runs-on: ubuntu-latest
+        # Steps necessary to achieve the job
+        steps:
+            # Step 1: name of step and what it does
+            - name: welcome user
+              run: echo "welcome to ci/cd"
+            # Step 2: Run a command
+            - name: goodbye user
+              run: echo "goodbye user"

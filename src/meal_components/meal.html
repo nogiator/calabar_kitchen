@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MealDB — What's Cooking</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #1f2420;
+    --bg-soft: #262c26;
+    --card: #fbf6ed;
+    --card-shadow: rgba(0,0,0,.35);
+    --text-light: #f3efe6;
+    --text-muted: #9ca79a;
+    --mustard: #e4a825;
+    --tomato: #c1432a;
+    --sage: #7c9070;
+    --rule: rgba(243,239,230,.14);
+
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Work Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    background-color: var(--bg);
+    color: var(--text-light);
+    font-family: var(--font-body);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(243,239,230,.05) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- NAV ---------- */
+  .site-nav{
+    background: transparent;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .brand{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: .01em;
+  }
+  .brand .dot{ color: var(--mustard); }
+  .nav-links a{
+    font-size: .9rem;
+    color: var(--text-muted);
+    margin-left: 2rem;
+    transition: color .2s ease;
+  }
+  .nav-links a:hover{ color: var(--text-light); }
+
+  .nav-search{
+    background: var(--bg-soft);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: .4rem .9rem;
+    font-size: .85rem;
+    color: var(--text-light);
+  }
+  .nav-search::placeholder{ color: var(--text-muted); }
+  .nav-search:focus{
+    outline: none;
+    border-color: var(--mustard);
+    box-shadow: 0 0 0 3px rgba(228,168,37,.2);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding: 5.5rem 0 4.5rem;
+    position: relative;
+  }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--mustard);
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.25rem;
+  }
+  .eyebrow::before{
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--mustard);
+    display: inline-block;
+  }
+  .hero h1{
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.6rem, 5vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -.01em;
+    max-width: 11ch;
+  }
+  .hero h1 em{
+    font-style: italic;
+    color: var(--mustard);
+  }
+  .hero p.lead{
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 42ch;
+    margin-top: 1.25rem;
+  }
+  .btn-menu{
+    font-family: var(--font-body);
+    font-weight: 600;
+    background: var(--mustard);
+    color: #1f2420;
+    border: none;
+    padding: .75rem 1.6rem;
+    border-radius: 999px;
+    margin-top: 2rem;
+    transition: transform .15s ease, background .2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .btn-menu:hover{
+    background: var(--tomato);
+    color: var(--text-light);
+    transform: translateY(-2px);
+  }
+
+  /* Little corkboard doodle */
+  .hero-mark{
+    width: 100%;
+    max-width: 340px;
+  }
+
+  /* ---------- CATEGORY SECTION ---------- */
+  .categories{
+    padding: 2rem 0 6rem;
+  }
+  .section-head{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  .section-head h2{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.9rem;
+  }
+  .section-head .count{
+    font-family: var(--font-mono);
+    font-size: .8rem;
+    color: var(--text-muted);
+  }
+
+  /* Recipe index card */
+  .card-col{ margin-bottom: 2rem; }
+
+  .recipe-card{
+    background: var(--card);
+    color: #22201b;
+    border-radius: 4px;
+    position: relative;
+    height: 100%;
+    box-shadow: 0 10px 24px var(--card-shadow);
+    transition: transform .25s ease, box-shadow .25s ease;
+    overflow: hidden;
+    border-top: 3px dashed rgba(31,36,32,.18);
+  }
+  .recipe-card:hover{
+    transform: rotate(-1deg) translateY(-6px);
+    box-shadow: 0 18px 30px var(--card-shadow);
+  }
+  .recipe-card:nth-child(3n+1):hover{ transform: rotate(1deg) translateY(-6px); }
+
+  .pin{
+    position: absolute;
+    top: -8px;
+    left: 22px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tomato);
+    box-shadow: 0 3px 5px rgba(0,0,0,.35);
+    z-index: 2;
+  }
+
+  .recipe-thumb-wrap{
+    padding: 1.1rem 1.1rem 0;
+  }
+  .recipe-thumb{
+    width: 100%;
+    aspect-ratio: 1/1;
+    object-fit: cover;
+    border-radius: 3px;
+    filter: sepia(6%) saturate(105%);
+  }
+
+  .recipe-body{
+    padding: 1rem 1.25rem 1.4rem;
+  }
+  .recipe-id{
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    color: var(--sage);
+    letter-spacing: .05em;
+  }
+  .recipe-title{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin: .15rem 0 .5rem;
+  }
+  .recipe-desc{
+    font-size: .85rem;
+    line-height: 1.5;
+    color: #57534a;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: .9rem;
+  }
+  .recipe-link{
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--tomato);
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .recipe-link .arrow{ transition: transform .2s ease; }
+  .recipe-card:hover .recipe-link .arrow{ transform: translateX(3px); }
+
+  /* ---------- FOOTER ---------- */
+  .site-footer{
+    border-top: 1px solid var(--rule);
+    padding: 2.5rem 0;
+    color: var(--text-muted);
+    font-size: .85rem;
+  }
+  .site-footer .brand{ font-size: 1.1rem; }
+
+  @media (prefers-reduced-motion: reduce){
+    .recipe-card, .btn-menu, .recipe-link .arrow{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="site-nav">
+  <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <a href="#" class="brand">Meal<span class="dot">DB</span></a>
+    <nav class="nav-links d-none d-md-flex">
+      <a href="#categories">Categories</a>
+      <a href="#">Recipes</a>
+      <a href="#">About</a>
+    </nav>
+    <input type="text" class="nav-search" placeholder="Search a dish…" aria-label="Search">
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="eyebrow">14 categories, one kitchen</span>
+        <h1>What's <em>cooking</em> today?</h1>
+        <p class="lead">Every dish starts as a category on a card. Browse beef, pasta, vegan, dessert and more — pulled straight from TheMealDB — and find what you're making tonight.</p>
+        <a href="#categories" class="btn-menu">
+          Browse the menu
+          <span>&rarr;</span>
+        </a>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <svg class="hero-mark" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="150" cy="150" r="120" stroke="#e4a825" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.5"/>
+          <circle cx="150" cy="150" r="90" stroke="#7c9070" stroke-width="1.5" opacity="0.4"/>
+          <path d="M100 90 L100 210 M100 90 C110 90 112 100 108 110 L104 120 L104 210" stroke="#f3efe6" stroke-width="3" stroke-linecap="round"/>
+          <path d="M180 90 L180 210 M180 90 C165 95 165 130 180 140 L180 210" stroke="#f3efe6" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="150" cy="150" r="4" fill="#c1432a"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="categories" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <h2>Pick a category</h2>
+      <span class="count" id="category-count">3 categories</span>
+    </div>
+
+    <div class="row" id="category-grid">
+      <!--
+        Static dummy data — becomes <CategoryGrid categories={categories} /> mapping
+        <CategoryCard category={cat} /> in React. Shape matches TheMealDB's response:
+
+        const categories = [
+          { idCategory: "1", strCategory: "Beef", strCategoryThumb: "...", strCategoryDescription: "..." },
+          { idCategory: "3", strCategory: "Dessert", strCategoryThumb: "...", strCategoryDescription: "..." },
+          { idCategory: "8", strCategory: "Seafood", strCategoryThumb: "...", strCategoryDescription: "..." },
+        ];
+      -->
+
+      <div class="col-12 col-sm-6 col-lg-4 card-col">
+        <article class="recipe-card">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="recipe-thumb-wrap">
+            <img class="recipe-thumb" src="https://www.themealdb.com/images/category/beef.png" alt="Beef" loading="lazy">
+          </div>
+          <div class="recipe-body">
+            <div class="recipe-id">CAT. 01</div>
+            <h3 class="recipe-title">Beef</h3>
+            <p class="recipe-desc">Beef is the culinary name for meat from cattle, prized for its high-quality protein and essential nutrients.</p>
+            <a href="#" class="recipe-link" data-category="Beef">
+              View recipes <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4 card-col">
+        <article class="recipe-card">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="recipe-thumb-wrap">
+            <img class="recipe-thumb" src="https://www.themealdb.com/images/category/dessert.png" alt="Dessert" loading="lazy">
+          </div>
+          <div class="recipe-body">
+            <div class="recipe-id">CAT. 03</div>
+            <h3 class="recipe-title">Dessert</h3>
+            <p class="recipe-desc">Dessert is a course that concludes a meal, often built from ingredients that are more commonly savory.</p>
+            <a href="#" class="recipe-link" data-category="Dessert">
+              View recipes <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4 card-col">
+        <article class="recipe-card">
+          <span class="pin" aria-hidden="true"></span>
+          <div class="recipe-thumb-wrap">
+            <img class="recipe-thumb" src="https://www.themealdb.com/images/category/seafood.png" alt="Seafood" loading="lazy">
+          </div>
+          <div class="recipe-body">
+            <div class="recipe-id">CAT. 08</div>
+            <h3 class="recipe-title">Seafood</h3>
+            <p class="recipe-desc">Seafood is any form of sea life regarded as food, from fish to shellfish, prized worldwide.</p>
+            <a href="#" class="recipe-link" data-category="Seafood">
+              View recipes <span class="arrow">&rarr;</span>
+            </a>
+          </div>
+        </article>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <a href="#" class="brand">Meal<span class="dot">DB</span></a>
+    <div>Data courtesy of <a href="https://www.themealdb.com/" target="_blank" rel="noopener">TheMealDB</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
+Displaying meal.html.
