@@ -3,7 +3,7 @@ name: testing testing workflow
 # Events to fie the workflow
 on:
     push:
-        branches: main
+        branches: hello
 # Jobs to be automated
 jobs:
     # First job name
